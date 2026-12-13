@@ -1,7 +1,7 @@
 {
   "name": "token-lens-021",
   "interface": {
-    "displayName": "TokenLens 0.2.1"
+    "displayName": "TokenLens 0.2.2"
   },
   "plugins": [
     {

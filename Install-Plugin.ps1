@@ -14,5 +14,5 @@ Copy-Item -LiteralPath $exe -Destination (Join-Path $PSScriptRoot 'plugins\token
 if ($LASTEXITCODE -ne 0) { throw 'Could not register the local marketplace.' }
 & $cli plugin add token-lens-021@token-lens-021
 if ($LASTEXITCODE -ne 0) { throw 'Could not install the session tracking plugin.' }
-Write-Host 'Review the TokenLens 0.2.1 hooks in Codex Settings > Hooks to enable session tracking.'
+Write-Host 'Review the TokenLens 0.2.2 hooks in Codex Settings > Hooks to enable session tracking.'
 if (-not $SkipLaunch) { & (Join-Path $PSScriptRoot 'Start.cmd') }

@@ -1,25 +1,28 @@
-# TokenLens 0.2.1 · Nightshift 夜航
+# TokenLens 0.2.2 · Nightshift 夜航
 
-**A quiet Windows companion for Codex. See token usage, context, cache and performance without leaving your session.**
-**面向 Codex 的 Windows 本地用量面板，在当前会话旁查看 Token、上下文、缓存与性能。**
+**A quiet Windows companion for Codex. See token usage, context, cache, estimated cost and performance without leaving your session.**
+**面向 Codex 的 Windows 本地用量面板，在当前会话旁查看 Token、上下文、缓存、预估费用与性能。**
 
 [![MIT License](https://img.shields.io/badge/license-MIT-7f6bea.svg)](LICENSE)
 [![Windows 10/11](https://img.shields.io/badge/platform-Windows%2010%2F11-168b9a.svg)](#requirements--requirements)
 [![Codex plugin](https://img.shields.io/badge/Codex-plugin-7f6bea.svg)](#install-from-codex--从-codex-安装)
 
-[![Watch the TokenLens demo](docs/demo-poster.png)](docs/tokenlens-demo-0.2.1.mp4)
+The demo preview below **plays automatically in GitHub's README**, so no click is needed. GitHub shows an MP4 committed to the repository as a file page with raw/download controls instead of an inline player; the preview is therefore an animated GIF. [Open or download the full MP4 demo](docs/tokenlens-demo-0.2.1.mp4).
 
-**▶ [Watch the 25-second demo](docs/tokenlens-demo-0.2.1.mp4)** · [Release notes](docs/RELEASE_v0.2.1.md) · [中文说明](#中文说明)
+![TokenLens animated demo preview](docs/demo-preview.gif)
+
+[Release notes](docs/RELEASE_v0.2.2.md) · [中文说明](#中文说明)
 
 ## At a glance
 
 - A small floating lens sits beside the Codex composer and opens a detailed dashboard.
 - Track context, input, output, reasoning, cache hit rate, throughput, first-token latency and request duration.
 - Save **input, output, cache-read and cache-write prices** per model and mode, in USD or CNY.
+- See an estimated amount for the **current turn** or the **whole session**. Multi-model sessions use each model's own saved rate; mixed currencies remain separate.
 - Follow the active local session with optional Codex hooks; pin a session or keep the panel visible.
 - Read Codex session data locally. TokenLens does not send telemetry to a TokenLens server.
 
-> Preview images use synthetic sample data. TokenLens is an independent community project and is not affiliated with or endorsed by OpenAI.
+> Cost figures are estimates based on locally reported token counts and rates you enter. If a rate is missing or Codex does not report cache-write usage, TokenLens marks the result as partial. Preview images use synthetic sample data. TokenLens is an independent community project and is not affiliated with or endorsed by OpenAI.
 
 ## Screenshots
 
@@ -43,7 +46,7 @@ In Codex, open **Plugins → Add marketplace** and add:
 kleinklein0824/Codex-TokenLens
 ```
 
-Then install and enable **TokenLens 0.2.1** (`token-lens-021`). If your Codex build does not show the repository marketplace picker, use the CLI:
+Then install and enable **TokenLens 0.2.2** (`token-lens-021`). If your Codex build does not show the repository marketplace picker, use the CLI:
 
 ```powershell
 codex plugin marketplace add kleinklein0824/Codex-TokenLens --sparse .agents/plugins
@@ -67,26 +70,34 @@ Download the Windows ZIP from the [GitHub Releases page](https://github.com/klei
 - **Context:** used and remaining context, compression count and estimated window fill.
 - **Token usage:** input, output, reasoning, cached input and cache hit rate.
 - **Performance:** average output TPS for the current turn, first-token latency, duration and a recent request trace.
+- **Estimated cost:** switch between the current turn and the session total. Token usage is grouped by model, then priced with that model's rates for the selected relay or official mode. USD and CNY totals are kept separate.
 - **Official limits:** the latest five-hour and weekly quota snapshots found in local Codex logs. A proxy may not provide these fields.
 - **Session selection:** follow the most recently active session, or pin one of the recent main sessions.
 
-### Model pricing
+### Model pricing and cost estimates
 
-Enter prices per **1,000,000 tokens**. The four nullable prices are stored separately for each model and mode (relay or official); leave a field blank when the provider does not publish that rate. USD and CNY are supported.
+Enter rates per **1,000,000 tokens**. The estimate uses:
 
-The current cache-difference figure uses only cache-read tokens and the input/cache-read prices. It shows additional cost when cache reads are more expensive than normal input. Output and cache-write prices are saved for reference but are not yet included in a total cost estimate. Multipliers, subscription discounts and provider-specific billing adjustments are also outside the estimate.
+```text
+(input tokens − cache-read tokens − cache-write tokens) × input rate
++ cache-read tokens × cache-read rate
++ cache-write tokens × cache-write rate
++ output tokens × output rate
+```
+
+Rates are stored separately for each model and mode. When a rate is missing, or the local log does not report a token category needed for the calculation, the dashboard shows an approximate amount and lists the missing data in the amount button's tooltip. This makes cache-write charges partial when Codex does not include cache-write token counts. The cache-write field accepts one rate. If a provider bills different cache lifetimes at different rates, enter the rate that matches your setup; TokenLens combines reported write-token counts and does not split the estimate by lifetime. The estimate does not include provider multipliers, subscription discounts, taxes or billing adjustments.
+
+The cache-difference figure remains a separate comparison of cache-read and regular input prices; it is not the total cost.
 
 ## Requirements · 系统要求
 
 - Windows 10 or Windows 11.
 - .NET Framework 4.8 for the desktop companion and first-run source build.
-- A supported Codex desktop installation for composer positioning and Codex hooks. The dashboard can still be opened manually if the composer anchor is unavailable.
-
-The composer lens uses Windows UI Automation and adapts to the current Codex editor layout. A Codex update may change that layout. Use `Open-Panel.cmd` if the lens is not visible.
+- A supported Codex desktop installation for composer placement and optional session hooks. Composer positioning follows the current Codex editor layout; use `Open-Panel.cmd` if the lens is not visible.
 
 ## Privacy · 本地数据
 
-TokenLens reads local files under `%CODEX_HOME%\sessions` or `%USERPROFILE%\.codex\sessions`, and keeps preferences under `%LOCALAPPDATA%\TokenLens-0.2.1`. Session logs can contain conversation and tool content; TokenLens parses the local files on your PC and does not upload them to a TokenLens service. Review the hook scripts in `plugins/token-lens/hooks/` before enabling them.
+TokenLens reads local files under `%CODEX_HOME%\sessions` or `%USERPROFILE%\.codex\sessions`, and keeps preferences under `%LOCALAPPDATA%\TokenLens-0.2.1` to preserve existing 0.2.1 model rates and settings. Session logs can contain conversation and tool content; TokenLens parses the local files on your PC and does not upload them to a TokenLens service. Review the hook scripts in `plugins/token-lens/hooks/` before enabling them.
 
 ## Uninstall
 
@@ -98,14 +109,9 @@ TokenLens reads local files under `%CODEX_HOME%\sessions` or `%USERPROFILE%\.cod
 
 ```powershell
 .\Build.cmd
-.\tests\run.ps1
 ```
 
-The application is built with C# 5, WPF and the .NET Framework compiler. To regenerate the demo video, install Python 3 with Pillow and FFmpeg, then run:
-
-```powershell
-python .\tools\render_demo.py
-```
+The application is built with C# 5, WPF and the .NET Framework compiler. The animated README preview is generated from the MP4 with FFmpeg. The full 0.2.1 demo is included as a short product overview.
 
 ## 中文说明
 
@@ -113,15 +119,15 @@ TokenLens 是独立社区项目，为 Codex 提供 Windows 桌面伴随面板。
 
 ### 安装与自动启动
 
-在 Codex 的 **Plugins → Add marketplace** 添加 `kleinklein0824/Codex-TokenLens`，安装并启用 **TokenLens 0.2.1**。然后到 **Settings → Hooks** 审阅并信任 `SessionStart` 与 `UserPromptSubmit`。这是 Codex 要求的一次性安全确认；完成后，新建或恢复会话时会默认启动 TokenLens。仅打开尚未开始会话的空白窗口时，Codex 不一定会发出启动事件。插件设置中可以关闭自动启动。
+在 Codex 的 **Plugins → Add marketplace** 添加 `kleinklein0824/Codex-TokenLens`，安装并启用 **TokenLens 0.2.2**。然后到 **Settings → Hooks** 审阅并信任 `SessionStart` 与 `UserPromptSubmit`。这是 Codex 要求的一次性安全确认；完成后，新建或恢复会话时会默认启动 TokenLens。仅打开尚未开始会话的空白窗口时，Codex 不一定会发出启动事件。插件设置中可以关闭自动启动。
 
-也可使用上方 PowerShell 命令安装。若只想运行桌面面板，可从 Releases 下载 Windows ZIP，解压后运行 `TokenLens.exe` 或 `Start.cmd`。
+### 本轮与会话费用
 
-### 价格与隐私
+中转或官方模式下，可按模型分别填写输入、输出、缓存读取和缓存写入单价。TokenLens 根据本地日志里的每模型 Token 用量计算本轮金额；切换到“会话”后会按本会话各模型用量和各自单价汇总。美元和人民币分开显示，不做汇率换算。单价缺失或日志未上报所需 Token 类别时，显示部分估算，并可在金额提示中查看缺失项。费用是本地估算，不代表供应商最终账单；缓存写入用量未上报时不会计入精确缓存写入费用。
 
-每百万 Token 可分别设置输入、输出、缓存读取和缓存写入价格，支持美元与人民币，并按模型、模式保存。当前缓存差额只用缓存读取量与输入/缓存读取单价计算；输出价和缓存写入价暂时只保存，不计入总费用。
+价格按**每百万 Token**填写，缓存差额仍单独对比输入价与缓存读取价，不等于总费用。
 
-会话日志可能包含对话和工具内容。TokenLens 只在本机读取 `%CODEX_HOME%\sessions` 或 `%USERPROFILE%\.codex\sessions`，不上传到 TokenLens 服务。启用 Hook 前可先阅读 `plugins/token-lens/hooks/` 中的脚本。
+README 的演示预览会自动播放；完整 MP4 可从上方链接打开或下载。
 
 ## License
 

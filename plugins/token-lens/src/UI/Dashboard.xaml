@@ -96,7 +96,12 @@
      <StackPanel Margin="22,14,22,0">
       <Grid><StackPanel Orientation="Horizontal" ToolTip="缓存命中率 = 缓存输入 ÷ 输入 Token"><TextBlock Text="缓存命中" FontSize="14" FontWeight="SemiBold"/><TextBlock x:Name="Hit" Margin="9,0,0,0" FontSize="16" FontFamily="Segoe UI Semibold" Foreground="{DynamicResource Green}"/></StackPanel><TextBlock x:Name="Cached" HorizontalAlignment="Right" ToolTip="Cached Input Tokens"/></Grid>
       <Grid Margin="0,10,0,7" Height="8"><Border CornerRadius="4" Background="{DynamicResource Track}"/><Border x:Name="CacheBar" Width="434" CornerRadius="4" HorizontalAlignment="Left" Background="{DynamicResource GreenBar}"/></Grid>
-      <Grid Height="28"><TextBlock x:Name="Fresh" Style="{StaticResource Hint}"/><Button x:Name="Savings" Height="28" Padding="5,2" Margin="0,0,-5,0" HorizontalAlignment="Right" ToolTip="设置单价后估算缓存节省金额"/></Grid>
+      <Grid Height="54">
+       <Grid.RowDefinitions><RowDefinition Height="23"/><RowDefinition Height="31"/></Grid.RowDefinitions>
+       <TextBlock x:Name="Fresh" Style="{StaticResource Hint}"/>
+       <Button x:Name="Amount" Grid.Row="1" Height="28" Padding="5,2" Margin="-5,0,0,0" HorizontalAlignment="Left" ToolTip="根据当前选择的本轮或会话用量和各模型单价估算费用"/>
+       <Button x:Name="Savings" Grid.Row="1" Height="28" Padding="5,2" Margin="0,0,-5,0" HorizontalAlignment="Right" ToolTip="设置单价后估算缓存节省金额"/>
+      </Grid>
      </StackPanel>
      <Border CornerRadius="15" Background="{DynamicResource Soft}" Margin="16,13,16,13" Padding="14,10">
       <Grid Height="49">

@@ -11,3 +11,5 @@
 [Oo]bj/
 *.tmp
 settings.json
+
+/backups/

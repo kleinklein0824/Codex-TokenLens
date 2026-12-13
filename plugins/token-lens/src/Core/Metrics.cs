@@ -33,30 +33,41 @@ namespace TokenLens
 
     internal class Usage
     {
-        public long? Input, Cached, Output, Reasoning, Reported;
+        public long? Input, Cached, CacheWrite, Output, Reasoning, Reported;
         public long? Total { get { return Reported ?? (Input + Output); } }
         public long? Fresh { get { return Cached <= Input ? Input - Cached : null; } }
         public double? Hit { get { return Input > 0 && Cached <= Input ? 100.0 * Cached / Input : null; } }
+        static long? CacheWriteTokens(Map usage)
+        {
+            long? direct=usage.Num("cache_write_input_tokens") ?? usage.Num("cache_write_tokens") ?? usage.Num("cache_creation_input_tokens");
+            if (direct.HasValue) return direct;
+            Map details=usage.Child("input_tokens_details");
+            direct=details.Num("cache_write_tokens") ?? details.Num("cache_creation_tokens");
+            if (direct.HasValue) return direct;
+            Map lifetimes=details.Child("cache_write_tokens_details");
+            long? shortTtl=lifetimes.Num("ttl_30m_tokens"), longTtl=lifetimes.Num("ttl_12h_tokens");
+            return shortTtl.HasValue || longTtl.HasValue ? (long?)((shortTtl ?? 0)+(longTtl ?? 0)) : null;
+        }
         public static Usage Parse(Map m)
         {
             if (m == null) return null;
             return new Usage { Input=m.Num("input_tokens"), Cached=m.Num("cached_input_tokens") ?? m.Num("cache_read_input_tokens") ?? m.Child("input_tokens_details").Num("cached_tokens"),
-                Output=m.Num("output_tokens"), Reasoning=m.Num("reasoning_output_tokens") ?? m.Child("output_tokens_details").Num("reasoning_tokens"), Reported=m.Num("total_tokens") };
+                CacheWrite=CacheWriteTokens(m), Output=m.Num("output_tokens"), Reasoning=m.Num("reasoning_output_tokens") ?? m.Child("output_tokens_details").Num("reasoning_tokens"), Reported=m.Num("total_tokens") };
         }
         static long? Delta(long? n, long? b) { return b == null ? n : n >= b ? n - b : null; }
         public Usage Since(Usage b)
         {
             if (b == null) return this;
-            return new Usage { Input=Delta(Input,b.Input), Cached=Delta(Cached,b.Cached), Output=Delta(Output,b.Output),
+            return new Usage { Input=Delta(Input,b.Input), Cached=Delta(Cached,b.Cached), CacheWrite=Delta(CacheWrite,b.CacheWrite), Output=Delta(Output,b.Output),
                 Reasoning=Delta(Reasoning,b.Reasoning), Reported=Delta(Total,b.Total) };
         }
         public static Usage Plus(Usage a, Usage b)
         {
             if (a == null) return b;
             if (b == null) return a;
-            return new Usage { Input=a.Input+b.Input, Cached=a.Cached+b.Cached, Output=a.Output+b.Output, Reasoning=a.Reasoning+b.Reasoning, Reported=a.Total+b.Total };
+            return new Usage { Input=a.Input+b.Input, Cached=a.Cached+b.Cached, CacheWrite=a.CacheWrite+b.CacheWrite, Output=a.Output+b.Output, Reasoning=a.Reasoning+b.Reasoning, Reported=a.Total+b.Total };
         }
-        public bool SameAs(Usage b) { return b != null && Input==b.Input && Output==b.Output && Total==b.Total && Reasoning==b.Reasoning && Cached==b.Cached; }
+        public bool SameAs(Usage b) { return b != null && Input==b.Input && Output==b.Output && Total==b.Total && Reasoning==b.Reasoning && Cached==b.Cached && CacheWrite==b.CacheWrite; }
     }
 
     internal class Limit
@@ -75,6 +86,8 @@ namespace TokenLens
     {
         public string Model, Effort, Status="等待记录";
         public Usage Session, Turn, Last;
+        public Dictionary<string,Usage> SessionByModel = new Dictionary<string,Usage>();
+        public Dictionary<string,Usage> TurnByModel = new Dictionary<string,Usage>();
         public DateTime? Start, End, Updated, LimitsAt;
         public long? Window, DurationMs, FirstMs;
         public int Compactions;
@@ -96,7 +109,7 @@ namespace TokenLens
             double? t=Seconds(now);
             return Turn != null && t > 0 && Turn.Output > 0 ? Turn.Output / t : null;
         }
-        public Metrics Snapshot() { var copy=(Metrics)MemberwiseClone(); copy.Outputs=new List<long>(Outputs); copy.Daily=new Dictionary<DateTime,long>(Daily); return copy; }
+        public Metrics Snapshot() { var copy=(Metrics)MemberwiseClone(); copy.Outputs=new List<long>(Outputs); copy.Daily=new Dictionary<DateTime,long>(Daily); copy.SessionByModel=new Dictionary<string,Usage>(SessionByModel); copy.TurnByModel=new Dictionary<string,Usage>(TurnByModel); return copy; }
     }
 
     internal sealed class Reducer
@@ -113,7 +126,7 @@ namespace TokenLens
             if (!String.IsNullOrEmpty(id) && id==turnId && State.Running) return;
             turnId=id; baseline=State.Session; rawTurn=false;
             State.Start=at; State.End=null; State.DurationMs=null; State.FirstMs=null;
-            State.Turn=null; State.Status="运行中"; State.Running=true;
+            State.Turn=null; State.TurnByModel=new Dictionary<string,Usage>(); State.Status="运行中"; State.Running=true;
             turnModel=null; State.TurnMixed=false;
             if (window>0) State.Window=window;
         }
@@ -123,10 +136,22 @@ namespace TokenLens
             State.Status=status; State.Running=false; State.Start=Json.Epoch(p.Num("started_at")) ?? State.Start;
             State.End=Json.Epoch(p.Num("completed_at")) ?? at; State.DurationMs=p.Num("duration_ms"); State.FirstMs=p.Num("time_to_first_token_ms");
         }
+        static void AddByModel(Dictionary<string,Usage> totals,string model,Usage usage)
+        {
+            if (usage==null) return;
+            string key=String.IsNullOrEmpty(model)?"未知模型":model;
+            Usage current; totals.TryGetValue(key,out current);
+            totals[key]=Usage.Plus(current,usage);
+        }
         void Record(Usage last, Usage total, Usage turn, DateTime? at)
         {
             var s=State;
             bool changed=total==null || !total.SameAs(s.Session);
+            Usage costDelta=null;
+            bool costChanged=false;
+            if (total!=null) { costChanged=!total.SameAs(s.Session); if(costChanged) costDelta=total.Since(s.Session); }
+            else if (last!=null && !last.SameAs(s.Last)) { costChanged=true; costDelta=last; }
+            if (costChanged && costDelta!=null) { AddByModel(s.SessionByModel,s.Model,costDelta); AddByModel(s.TurnByModel,s.Model,costDelta); }
             if (changed && at.HasValue) {
                 Usage delta = total == null ? last : total.Since(s.Session);
                 long? count = delta == null ? null : delta.Total;

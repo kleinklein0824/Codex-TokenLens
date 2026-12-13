@@ -91,7 +91,7 @@ namespace TokenLens
             options = Options.Read(store);
             feed = new Feed(home, store);
             view = new Dashboard(options, store);
-            panel = Shell("TokenLens 0.2.1 · 夜航遥测", 504, 660, true);
+            panel = Shell("TokenLens 0.2.2 · 夜航遥测", 504, 660, true);
             surface = new PanelSurface(view);
             panel.Content = surface;
             AutomationProperties.SetName(panel, "TokenLens 面板");
@@ -173,7 +173,7 @@ namespace TokenLens
                     feedBusy = false; lastRead = DateTime.UtcNow; reading = next;
                     if (panel.IsVisible) view.Update(reading, DateTime.UtcNow);
                     var percent = reading.Stats.Context;
-                    logo.ToolTip = "TokenLens 0.2.1\n上下文 "+Dashboard.Pc(percent)+"\n"+(options.Official ? "官方模式" : "中转模式")+" · 点击查看用量";
+                    logo.ToolTip = "TokenLens 0.2.2\n上下文 "+Dashboard.Pc(percent)+"\n"+(options.Official ? "官方模式" : "中转模式")+" · 点击查看用量";
                 });
             });
         }

@@ -1,23 +1,25 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "token-lens-021",
-  "version": "0.2.1",
-  "description": "A Windows companion for Codex. Inspect local tokens, context, cache, throughput and rate limits.",
+  "version": "0.2.2",
+  "description": "A Windows Codex companion with local token telemetry and per-turn/session cost estimates.",
   "license": "MIT",
   "keywords": [
-    "codex",
-    "windows",
-    "tokens",
     "cache",
-    "tps"
+    "codex",
+    "cost",
+    "pricing",
+    "tokens",
+    "tps",
+    "windows"
   ],
   "extensions": {
     "com.openai": {
       "hooks": "./hooks/hooks.json",
       "interface": {
-        "displayName": "TokenLens 0.2.1",
-        "shortDescription": "夜航遥测 UI：在 Codex 旁查看 Token、缓存、上下文和生成速度。",
-        "longDescription": "TokenLens 0.2.1 无系统托盘版，夜航主题看板与设置页，通过 Windows 桌面伴随程序读取本地用量。支持输入框 Logo、可选会话启动与宿主退出。",
+        "displayName": "TokenLens 0.2.2",
+        "shortDescription": "夜航遥测 UI：查看 Token、缓存、上下文，以及本轮与会话预估费用。",
+        "longDescription": "TokenLens 0.2.2 无系统托盘版，在 Codex 旁显示本地 Token 与性能；按用户为各模型设置的单价估算本轮和会话费用。保留夜航主题、输入框 Logo、会话启动与宿主退出设置。",
         "developerName": "TokenLens contributors",
         "category": "Productivity",
         "brandColor": "#7F6BEA",

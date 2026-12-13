@@ -87,6 +87,7 @@ namespace TokenLens
             BindSwitch("StartOnSession",options.StartOnSession,delegate(bool value) { options.StartOnSession=value; });
             BindSwitch("ExitWithHost",options.ExitWithHost,delegate(bool value) { options.ExitWithHost=value; });
             B("Savings").Click+=delegate { EditPrice(); };
+            B("Amount").Click+=delegate { EditPrice(); };
             B("Dollars").Click+=delegate { Currency(false); };
             B("Yuan").Click+=delegate { Currency(true); };
             B("SavePrice").Click+=delegate { SavePrice(); };
@@ -333,10 +334,21 @@ namespace TokenLens
             Find<Border>("CacheBar").Width=434*(u.Hit??0)/100;
             Price price=options.PriceFor(s.Model); bool mixed=options.Session?s.MixedModels:s.TurnMixed;
             decimal? saved=price.Saving(new UsageView { Cached=u.Fresh.HasValue?u.Cached:null,Mixed=mixed });
-            decimal? amount=saved.HasValue?Math.Abs(saved.Value):(decimal?)null;
-            string money=amount.HasValue?(price.Yuan?"¥":"$")+(amount.Value>0 && amount.Value<0.0001m?"<0.0001":amount.Value.ToString("0.00##",En)):Dash;
-            B("Savings").Content=mixed?"多模型 · 暂不估算":!price.Input.HasValue || !price.Read.HasValue?"设置缓存单价  ›":!saved.HasValue?"等待缓存用量  ›":saved.Value<0?"缓存额外成本  "+money+"  ›":"预估节省  "+money+"  ›";
+            decimal? savedAmount=saved.HasValue?Math.Abs(saved.Value):(decimal?)null;
+            string savedMoney=savedAmount.HasValue?(price.Yuan?"¥":"$")+(savedAmount.Value>0 && savedAmount.Value<0.0001m?"<0.0001":savedAmount.Value.ToString("0.00##",En)):Dash;
+            B("Savings").Content=mixed?"多模型 · 暂不估算":!price.Input.HasValue || !price.Read.HasValue?"设置缓存单价  ›":!saved.HasValue?"等待缓存用量  ›":saved.Value<0?"缓存额外成本  "+savedMoney+"  ›":"预估节省  "+savedMoney+"  ›";
             B("Savings").Foreground=Ink("Purple");
+            CostSummary cost=options.Estimate(options.Session?s.SessionByModel:s.TurnByModel);
+            string costText;
+            if (!cost.HasAmount) costText=cost.Missing.Contains("暂无分模型用量")?"费用等待用量  ›":"设置单价查看费用  ›";
+            else if (cost.Amounts.Count>1) costText=(options.Session?"会话费用  ":"本轮费用  ")+"多币种  ›";
+            else {
+                var entry=cost.Amounts.GetEnumerator(); entry.MoveNext(); decimal value=entry.Current.Value;
+                string currency=entry.Current.Key=="CNY"?"¥":"$";
+                string formatted=value>0 && value<0.0001m?"<0.0001":value.ToString("0.00##",En);
+                costText=(cost.Missing.Count>0?"约 ":"")+(options.Session?"会话费用  ":"本轮费用  ")+currency+formatted;
+            }
+            B("Amount").Content=costText; B("Amount").Foreground=Ink("Purple"); B("Amount").ToolTip=cost.Details;
             var tps=s.Tps(now); Label("Speed",tps.HasValue?tps.Value.ToString(tps>=1000?"0":"0.0",En):Dash);
             Spark(s.Outputs);
             Label("Latency",s.FirstMs.HasValue?(s.FirstMs<1000?s.FirstMs.Value+" ms":(s.FirstMs.Value/1000.0).ToString("0.##",En)+" s"):Dash);

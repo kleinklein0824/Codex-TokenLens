@@ -20,6 +20,45 @@ namespace TokenLens
             if (usage.Mixed || !usage.Cached.HasValue || !Input.HasValue || !Read.HasValue || usage.Cached<0 || Input<0 || Read<0) return null;
             return Math.Round((Input.Value-Read.Value)*usage.Cached.Value/1000000m,8);
         }
+        internal decimal Estimate(Usage usage,List<string> missing,out bool hasKnownAmount)
+        {
+            decimal amount=0; hasKnownAmount=false;
+            if (usage==null) { missing.Add("用量尚未上报"); return amount; }
+            long cached=usage.Cached ?? 0, written=usage.CacheWrite ?? 0;
+            if (!usage.Input.HasValue) missing.Add("输入用量未上报");
+            else if (!usage.Cached.HasValue) missing.Add("缓存读取用量未上报");
+            else {
+                long regular=usage.Input.Value-cached-written;
+                if (regular<0) missing.Add("输入与缓存 Token 数不一致");
+                else if (regular>0) {
+                    if (Input.HasValue && Input.Value>=0) { amount+=Input.Value*regular/1000000m; hasKnownAmount=true; }
+                    else missing.Add("未设置有效输入单价");
+                }
+            }
+            if (usage.Cached.HasValue && cached>0) {
+                if (Read.HasValue && Read.Value>=0) { amount+=Read.Value*cached/1000000m; hasKnownAmount=true; }
+                else missing.Add("未设置有效缓存读取单价");
+            }
+            if (usage.CacheWrite.HasValue && written>0) {
+                if (Write.HasValue && Write.Value>=0) { amount+=Write.Value*written/1000000m; hasKnownAmount=true; }
+                else missing.Add("未设置有效缓存写入单价");
+            } else if (!usage.CacheWrite.HasValue && usage.Input.HasValue && usage.Cached.HasValue && usage.Input.Value>cached) {
+                // The known input subtotal includes any unreported cache-write tokens, so mark it approximate.
+                missing.Add("缓存写入用量未上报；未缓存部分暂按输入单价估算");
+            }
+            if (usage.Output.HasValue && usage.Output.Value>0) {
+                if (Output.HasValue && Output.Value>=0) { amount+=Output.Value*usage.Output.Value/1000000m; hasKnownAmount=true; }
+                else missing.Add("未设置有效输出单价");
+            } else if (!usage.Output.HasValue) missing.Add("输出用量未上报");
+            return Math.Round(amount,8);
+        }
+    }
+    internal class CostSummary
+    {
+        public Dictionary<string,decimal> Amounts=new Dictionary<string,decimal>();
+        public List<string> Missing=new List<string>();
+        public bool HasAmount;
+        public string Details;
     }
     public struct UsageView { public long? Cached; public bool Mixed; }
     public class Options
@@ -35,6 +74,22 @@ namespace TokenLens
         public Options() { Prices=new Dictionary<string,Price>(); LeftSide=true; Dark=true; ShowLogo=true; StartOnSession=true; }
         public string PriceKey(string model) { return (Official ? "official/" : "relay/")+(model ?? "default"); }
         public Price PriceFor(string model) { Price price; return Prices.TryGetValue(PriceKey(model),out price) && price!=null ? price : new Price(); }
+        internal CostSummary Estimate(Dictionary<string,Usage> usageByModel)
+        {
+            var result=new CostSummary(); var details=new List<string>();
+            if (usageByModel==null || usageByModel.Count==0) { result.Missing.Add("暂无分模型用量"); result.Details="等待 Token 用量上报"; return result; }
+            foreach (var item in usageByModel) {
+                var missing=new List<string>(); bool known;
+                Price price=PriceFor(item.Key);
+                decimal amount=price.Estimate(item.Value,missing,out known);
+                string currency=price.Yuan?"CNY":"USD";
+                if (known) { decimal existing; result.Amounts.TryGetValue(currency,out existing); result.Amounts[currency]=existing+amount; result.HasAmount=true; }
+                foreach (string reason in missing) { string message=item.Key+"："+reason; if(!result.Missing.Contains(message)) result.Missing.Add(message); }
+                if (known) details.Add(item.Key+"  "+(price.Yuan?"¥":"$")+amount.ToString("0.########",CultureInfo.InvariantCulture));
+            }
+            result.Details=(details.Count==0?"暂无可计算金额":String.Join("\n",details.ToArray()))+(result.Missing.Count==0?"":"\n\n部分用量无法计价：\n"+String.Join("\n",result.Missing.ToArray()));
+            return result;
+        }
         public static Options Read(string dir)
         {
             try {
