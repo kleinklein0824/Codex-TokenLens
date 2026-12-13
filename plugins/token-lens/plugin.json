@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "token-lens-021",
+  "version": "0.2.1",
+  "description": "A Windows companion for Codex. Inspect local tokens, context, cache, throughput and rate limits.",
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "windows",
+    "tokens",
+    "cache",
+    "tps"
+  ],
+  "extensions": {
+    "com.openai": {
+      "hooks": "./hooks/hooks.json",
+      "interface": {
+        "displayName": "TokenLens 0.2.1",
+        "shortDescription": "夜航遥测 UI：在 Codex 旁查看 Token、缓存、上下文和生成速度。",
+        "longDescription": "TokenLens 0.2.1 无系统托盘版，夜航主题看板与设置页，通过 Windows 桌面伴随程序读取本地用量。支持输入框 Logo、可选会话启动与宿主退出。",
+        "developerName": "TokenLens contributors",
+        "category": "Productivity",
+        "brandColor": "#7F6BEA",
+        "composerIcon": "./assets/lens.png",
+        "logo": "./assets/lens.png"
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "description": "On Windows, tell TokenLens which chat last opened or received a prompt.",
+  "hooks": {
+    "SessionStart": [{ "matcher": "^(startup|resume|fork|clear)$", "hooks": [{
+      "type": "command", "command": "true",
+      "commandWindows": "powershell.exe -NoProfile -NonInteractive -Command \"& (Join-Path ([Environment]::GetEnvironmentVariable('PLUGIN_ROOT')) 'hooks\\sync.ps1')\"",
+      "timeout": 10, "async": true
+    }] }],
+    "UserPromptSubmit": [{ "hooks": [{
+      "type": "command", "command": "true",
+      "commandWindows": "powershell.exe -NoProfile -NonInteractive -Command \"& (Join-Path ([Environment]::GetEnvironmentVariable('PLUGIN_ROOT')) 'hooks\\sync.ps1')\"",
+      "timeout": 10, "async": true
+    }] }]
+  }
+}

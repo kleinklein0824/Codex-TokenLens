@@ -1,0 +1,161 @@
+<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Name="Card"
+ Width="480" CornerRadius="25" BorderThickness="1" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource Line}"
+ TextElement.FontFamily="Segoe UI, Microsoft YaHei UI" TextElement.FontSize="13" TextElement.Foreground="{DynamicResource Ink}"
+ TextOptions.TextFormattingMode="Display" UseLayoutRounding="True" SnapsToDevicePixels="True">
+ <Border.Resources>
+  <Style TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+  <Style TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+   <Setter Property="Height" Value="32"/><Setter Property="Padding" Value="8,3"/><Setter Property="FontSize" Value="12"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Face" CornerRadius="9" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource Hover}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value="0.68"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Purple}"/><Setter TargetName="Face" Property="BorderThickness" Value="1"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Icon" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/><Setter Property="FontSize" Value="15"/><Setter Property="Width" Value="34"/><Setter Property="Height" Value="34"/><Setter Property="Padding" Value="0"/></Style>
+  <Style x:Key="Hint" TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="FontSize" Value="12"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <Style x:Key="Figure" TargetType="TextBlock"><Setter Property="FontFamily" Value="Segoe UI Semibold, Microsoft YaHei UI"/><Setter Property="FontSize" Value="23"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,2,0,0"/></Style>
+  <Style x:Key="Separator" TargetType="Border"><Setter Property="Height" Value="1"/><Setter Property="Background" Value="{DynamicResource Line}"/></Style>
+  <Style TargetType="TextBox"><Setter Property="Padding" Value="10,7"/><Setter Property="FontSize" Value="15"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="Background" Value="{DynamicResource Soft}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="CaretBrush" Value="{DynamicResource Ink}"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+    <Border x:Name="Field" CornerRadius="10" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}"><ScrollViewer x:Name="PART_ContentHost"/></Border>
+    <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="{DynamicResource Purple}"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Switch" TargetType="CheckBox">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+    <Grid Width="46" Height="32" Background="Transparent">
+     <Border x:Name="Rail" Background="{DynamicResource Track}" Width="38" Height="21" CornerRadius="11">
+      <Ellipse x:Name="Knob" HorizontalAlignment="Left" Fill="{DynamicResource Muted}" Width="15" Height="15" Margin="3,0"/>
+     </Border>
+    </Grid>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Rail" Property="Background" Value="{DynamicResource Green}"/><Setter TargetName="Knob" Property="Fill" Value="{DynamicResource Paper}"/><Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Rail" Property="BorderBrush" Value="{DynamicResource Ink}"/><Setter TargetName="Rail" Property="BorderThickness" Value="1"/></Trigger>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Rail" Property="Opacity" Value="0.8"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Border.Resources>
+ <Grid>
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Grid x:Name="Header" Margin="21,17,17,12" Height="38">
+   <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+    <Image x:Name="Brand" Width="29" Height="29" RenderOptions.BitmapScalingMode="HighQuality"/>
+    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center"><TextBlock FontFamily="Segoe UI Semibold" FontSize="17" Text="TokenLens"/><TextBlock Text="LOCAL TELEMETRY" FontSize="9" Foreground="{DynamicResource Muted}" Margin="1,2,0,0"/></StackPanel>
+   </StackPanel>
+   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+    <Border CornerRadius="11" Padding="3" Background="{DynamicResource Soft}" Margin="0,0,9,0">
+     <StackPanel Orientation="Horizontal"><Button x:Name="Proxy" Width="51" Height="29" Content="中转" ToolTip="中转站或自定义 API"/><Button x:Name="Direct" Width="51" Height="29" Content="官方" ToolTip="额外显示官方 5 小时和每周额度"/></StackPanel>
+    </Border>
+    <Button x:Name="Theme" Style="{StaticResource Icon}" ToolTip="切换明暗主题" Content="&#xE708;"/>
+    <Button x:Name="Keep" Style="{StaticResource Icon}" ToolTip="固定面板，切换窗口时保持显示" Content="&#xE718;"/>
+    <Button x:Name="Close" Style="{StaticResource Icon}" ToolTip="收起面板 · Esc" Content="&#xE711;"/>
+   </StackPanel>
+  </Grid>
+  <ScrollViewer x:Name="Viewport" Grid.Row="1" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" Focusable="False" BorderThickness="0" Padding="0" Background="Transparent">
+   <Grid>
+    <StackPanel x:Name="Overview">
+     <Border x:Name="HeroCard" CornerRadius="21" Background="{DynamicResource Hero}" Margin="12,0,12,0" Padding="14,13,18,13">
+      <Grid Height="122">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="142"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <Grid Width="120" Height="120" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <Ellipse Margin="17" Stroke="{DynamicResource Purple}" StrokeThickness="0.7" Opacity="0.21"/>
+        <Canvas x:Name="Dial" Width="120" Height="120"/>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock x:Name="Percent" FontFamily="Segoe UI Semibold" FontSize="27" HorizontalAlignment="Center"/><TextBlock Text="上下文" FontSize="11" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" Margin="0,2,0,0"/></StackPanel>
+       </Grid>
+       <Canvas x:Name="Contours" Grid.Column="1" HorizontalAlignment="Right" Width="197" Height="110" IsHitTestVisible="False" ClipToBounds="True">
+        <Canvas.OpacityMask><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Offset="0" Color="#00FFFFFF"/><GradientStop Offset="0.8" Color="#FFFFFFFF"/><GradientStop Offset="1" Color="#00FFFFFF"/></LinearGradientBrush></Canvas.OpacityMask>
+       </Canvas>
+       <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="3,0,0,0">
+        <Grid Margin="0,0,0,7"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock x:Name="Model" Margin="0,0,8,0" FontFamily="Segoe UI Semibold" FontSize="14" ToolTip="实际模型名称"/><Border x:Name="StatusBadge" Grid.Column="1" HorizontalAlignment="Right" CornerRadius="9" Padding="8,3" Background="{DynamicResource Badge}"><StackPanel Orientation="Horizontal"><Ellipse x:Name="Dot" Width="6" Height="6" Fill="{DynamicResource Green}" Margin="0,0,6,0"/><TextBlock x:Name="State" Foreground="{DynamicResource Green}" FontSize="11"/></StackPanel></Border></Grid>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock x:Name="Used" FontFamily="Segoe UI Semibold" FontSize="27"/><TextBlock x:Name="Capacity" FontSize="13" Foreground="{DynamicResource Muted}" Margin="8,6,0,0"/></StackPanel>
+        <Grid Margin="0,6,0,0"><TextBlock x:Name="Left" Style="{StaticResource Hint}"/><TextBlock x:Name="Compacted" Style="{StaticResource Hint}" HorizontalAlignment="Right"/></Grid>
+       </StackPanel>
+      </Grid>
+     </Border>
+     <Grid Margin="22,18,22,0" Height="31">
+      <StackPanel Orientation="Horizontal"><TextBlock Text="Token 用量" FontWeight="SemiBold" FontSize="15"/><TextBlock x:Name="Today" Margin="10,1,0,0" Foreground="{DynamicResource Muted}"/></StackPanel>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button x:Name="ThisTurn" Height="28" Content="本轮" Width="50"/><Button x:Name="AllTurns" Height="28" Content="会话" Width="50"/></StackPanel>
+     </Grid>
+     <TextBlock x:Name="Total" Margin="22,3,22,0" FontSize="11" Foreground="{DynamicResource Muted}" ToolTip="当前选择范围的累计 Token"/>
+     <UniformGrid Columns="3" Margin="22,13,20,1">
+      <StackPanel ToolTip="输入 Token，包含缓存读取"><StackPanel Orientation="Horizontal"><Path Data="M1,1 L10,10 M2,10 L10,10 10,2" Stroke="{DynamicResource Purple}" StrokeThickness="1.7" VerticalAlignment="Center"/><TextBlock Style="{StaticResource Hint}" Text="输入" Margin="7,0,0,0"/></StackPanel><TextBlock x:Name="Input" Style="{StaticResource Figure}" FontSize="24"/></StackPanel>
+      <StackPanel Margin="8,0,0,0" ToolTip="模型输出 Token"><StackPanel Orientation="Horizontal"><Path Data="M1,10 L10,1 M2,1 L10,1 10,9" Stroke="{DynamicResource Green}" StrokeThickness="1.7" VerticalAlignment="Center"/><TextBlock Style="{StaticResource Hint}" Text="输出" Margin="7,0,0,0"/></StackPanel><TextBlock x:Name="Output" Style="{StaticResource Figure}" FontSize="24"/></StackPanel>
+      <StackPanel Margin="12,0,0,0" ToolTip="推理 Token，按日志原值显示"><StackPanel Orientation="Horizontal"><Path Data="M6,0 Q7,5 12,6 Q7,7 6,12 Q5,7 0,6 Q5,5 6,0Z" Fill="{DynamicResource Amber}" VerticalAlignment="Center"/><TextBlock Style="{StaticResource Hint}" Text="推理" Margin="7,0,0,0"/><TextBlock x:Name="Effort" FontSize="10" Foreground="{DynamicResource Muted}" Margin="5,0,0,0"/></StackPanel><TextBlock x:Name="Reason" Style="{StaticResource Figure}" FontSize="24"/></StackPanel>
+     </UniformGrid>
+     <Border Style="{StaticResource Separator}" Margin="22,14,22,0"/>
+     <StackPanel Margin="22,14,22,0">
+      <Grid><StackPanel Orientation="Horizontal" ToolTip="缓存命中率 = 缓存输入 ÷ 输入 Token"><TextBlock Text="缓存命中" FontSize="14" FontWeight="SemiBold"/><TextBlock x:Name="Hit" Margin="9,0,0,0" FontSize="16" FontFamily="Segoe UI Semibold" Foreground="{DynamicResource Green}"/></StackPanel><TextBlock x:Name="Cached" HorizontalAlignment="Right" ToolTip="Cached Input Tokens"/></Grid>
+      <Grid Margin="0,10,0,7" Height="8"><Border CornerRadius="4" Background="{DynamicResource Track}"/><Border x:Name="CacheBar" Width="434" CornerRadius="4" HorizontalAlignment="Left" Background="{DynamicResource GreenBar}"/></Grid>
+      <Grid Height="28"><TextBlock x:Name="Fresh" Style="{StaticResource Hint}"/><Button x:Name="Savings" Height="28" Padding="5,2" Margin="0,0,-5,0" HorizontalAlignment="Right" ToolTip="设置单价后估算缓存节省金额"/></Grid>
+     </StackPanel>
+     <Border CornerRadius="15" Background="{DynamicResource Soft}" Margin="16,13,16,13" Padding="14,10">
+      <Grid Height="49">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="112"/><ColumnDefinition Width="114"/><ColumnDefinition Width="*"/><ColumnDefinition Width="76"/></Grid.ColumnDefinitions>
+       <StackPanel ToolTip="本轮输出 Token ÷ 本轮总秒数，包括工具执行、等待和思考。数据随请求完成更新。"><StackPanel Orientation="Horizontal"><TextBlock Text="本轮均速" Style="{StaticResource Hint}"/><TextBlock Text=" · TPS" FontSize="10" Foreground="{DynamicResource Muted}" Margin="4,0,0,0"/></StackPanel><Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" MaxWidth="105" Height="32"><TextBlock x:Name="Speed" Foreground="{DynamicResource Green}" FontFamily="Segoe UI Semibold" FontSize="23"/></Viewbox></StackPanel>
+       <StackPanel Grid.Column="1" Margin="4,0,0,0" ToolTip="首个 Token 延迟，本轮结束后由日志给出"><TextBlock Text="首字延迟" Style="{StaticResource Hint}"/><TextBlock x:Name="Latency" Style="{StaticResource Figure}" FontSize="19" Margin="0,3,0,0"/></StackPanel>
+       <StackPanel Grid.Column="2" Margin="5,0,0,0" ToolTip="当前任务从开始到结束的总时长"><TextBlock Text="本轮耗时" Style="{StaticResource Hint}"/><TextBlock x:Name="Elapsed" Style="{StaticResource Figure}" FontSize="19" Margin="0,3,0,0"/></StackPanel>
+       <StackPanel Grid.Column="3" ToolTip="最近各次模型请求的输出 Token 数，右侧最新">
+        <TextBlock Text="输出趋势" Style="{StaticResource Hint}" HorizontalAlignment="Center"/>
+        <Grid><Canvas x:Name="Trace" Width="72" Height="32"/><TextBlock x:Name="MissingTrace" Text="—" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center"/></Grid>
+       </StackPanel>
+      </Grid>
+     </Border>
+     <StackPanel x:Name="OfficialInfo" Margin="22,0,22,16" Visibility="Collapsed">
+      <Grid Margin="0,0,0,8"><TextBlock Text="官方额度" FontSize="14" FontWeight="SemiBold"/><TextBlock x:Name="QuotaTime" Style="{StaticResource Hint}" HorizontalAlignment="Right"/></Grid>
+      <Grid Height="30"><TextBlock Text="5 小时"/><Grid Width="94" Height="7" HorizontalAlignment="Left" Margin="58,0,0,0"><Border CornerRadius="4" Background="{DynamicResource Track}"/><Border x:Name="HoursBar" CornerRadius="4" Background="{DynamicResource Purple}" HorizontalAlignment="Left"/></Grid><TextBlock x:Name="Hours" Margin="162,0,0,0"/><TextBlock x:Name="HoursReset" Style="{StaticResource Hint}" HorizontalAlignment="Right"/></Grid>
+      <Grid Height="30"><TextBlock Text="每周"/><Grid Width="94" Height="7" HorizontalAlignment="Left" Margin="58,0,0,0"><Border CornerRadius="4" Background="{DynamicResource Track}"/><Border x:Name="WeekBar" CornerRadius="4" Background="{DynamicResource Purple}" HorizontalAlignment="Left"/></Grid><TextBlock x:Name="Week" Margin="162,0,0,0"/><TextBlock x:Name="WeekReset" Style="{StaticResource Hint}" HorizontalAlignment="Right"/></Grid>
+     </StackPanel>
+    </StackPanel>
+    <StackPanel x:Name="Settings" Visibility="Collapsed" Margin="23,2,23,16">
+     <Grid Margin="0,0,0,13"><TextBlock Text="插件设置" FontSize="20" FontWeight="SemiBold"/><Button x:Name="Done" Content="返回看板" Foreground="{DynamicResource Purple}" HorizontalAlignment="Right"/></Grid>
+     <Border CornerRadius="16" Background="{DynamicResource Hero}" Padding="15,13">
+      <StackPanel>
+       <Grid><TextBlock Text="在输入框内显示 Logo" FontSize="14" FontWeight="SemiBold"/><CheckBox x:Name="ShowLogo" HorizontalAlignment="Right" Style="{StaticResource Switch}" AutomationProperties.Name="在输入框内显示 Logo"/></Grid>
+       <TextBlock Text="始终避让官方控件，空间不足时自动隐藏。" Style="{StaticResource Hint}" Margin="0,1,0,11"/>
+       <Grid><TextBlock Text="优先位置"/><Border Background="{DynamicResource Paper}" HorizontalAlignment="Right" Padding="3" CornerRadius="10"><StackPanel Orientation="Horizontal"><Button x:Name="OnLeft" Content="左侧" Width="54" Height="27"/><Button x:Name="OnRight" Content="右侧" Width="54" Height="27"/></StackPanel></Border></Grid>
+      </StackPanel>
+     </Border>
+     <Grid Margin="5,16,4,0"><TextBlock Text="随 Codex 会话启动" FontWeight="SemiBold" FontSize="14"/><CheckBox x:Name="StartOnSession" HorizontalAlignment="Right" Style="{StaticResource Switch}" AutomationProperties.Name="随 Codex 会话启动"/></Grid>
+     <TextBlock Text="需安装并启用会话插件。新建或恢复会话时生效。" Margin="5,0,0,12" Style="{StaticResource Hint}"/>
+     <Border Style="{StaticResource Separator}"/>
+     <Grid Margin="5,9,4,0"><TextBlock Text="随 Codex 退出" FontWeight="SemiBold" FontSize="14"/><CheckBox x:Name="ExitWithHost" HorizontalAlignment="Right" Style="{StaticResource Switch}" AutomationProperties.Name="随 Codex 退出"/></Grid>
+     <TextBlock Text="桌面应用完全退出后生效。最小化和切换会话不受影响。" Margin="5,0,0,17" Style="{StaticResource Hint}"/>
+     <Border CornerRadius="12" Background="{DynamicResource Soft}" Padding="14,12"><StackPanel><TextBlock Text="无系统托盘图标" Foreground="{DynamicResource Green}" FontWeight="SemiBold"/><TextBlock Text="找不到 Logo 时，双击 Open-Panel.cmd 即可打开看板。" Margin="0,5,0,0" Style="{StaticResource Hint}"/></StackPanel></Border>
+     <Grid Margin="-3,14,-3,0"><StackPanel Orientation="Horizontal"><Button x:Name="Rates" Content="缓存单价"/><Button x:Name="Help" Content="统计说明"/></StackPanel><Button x:Name="QuitApp" Content="退出 TokenLens" Foreground="{DynamicResource Amber}" HorizontalAlignment="Right"/></Grid>
+    </StackPanel>
+    <StackPanel x:Name="Pricing" Visibility="Collapsed" Margin="24,16,24,24">
+     <Border Background="{DynamicResource Hero}" CornerRadius="16" Padding="16,13" Margin="0,0,0,18"><StackPanel><TextBlock Text="模型单价" FontSize="21" FontWeight="SemiBold"/>
+     <TextBlock x:Name="PriceModel" Foreground="{DynamicResource Purple}" Margin="0,5,0,0"/></StackPanel></Border>
+     <TextBlock Text="每 100 万 Token 的价格"/>
+     <UniformGrid Columns="2" Rows="2" Margin="0,12,0,16">
+      <StackPanel Margin="0,0,8,8"><TextBlock Text="输入" Style="{StaticResource Hint}"/><TextBox x:Name="RegularPrice" MaxLength="20" Margin="0,5,0,0"/></StackPanel>
+      <StackPanel Margin="8,0,0,8"><TextBlock Text="输出" Style="{StaticResource Hint}"/><TextBox x:Name="OutputPrice" MaxLength="20" Margin="0,5,0,0"/></StackPanel>
+      <StackPanel Margin="0,0,8,0"><TextBlock Text="缓存读取" Style="{StaticResource Hint}"/><TextBox x:Name="CachePrice" MaxLength="20" Margin="0,5,0,0"/></StackPanel>
+      <StackPanel Margin="8,0,0,0"><TextBlock Text="缓存写入" Style="{StaticResource Hint}"/><TextBox x:Name="CacheWritePrice" MaxLength="20" Margin="0,5,0,0"/></StackPanel>
+     </UniformGrid>
+     <StackPanel Orientation="Horizontal"><Button x:Name="Dollars" Width="92" Content="美元 USD"/><Button x:Name="Yuan" Width="102" Content="人民币 CNY"/></StackPanel>
+     <TextBlock Text="按模型和计价模式分别保存。可留空未提供的价格；缓存差额按输入价与缓存读取价计算，缓存读取价高于输入价时会显示额外成本。" Margin="0,14,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12" LineHeight="19"/>
+     <TextBlock x:Name="Message" MinHeight="26" Foreground="{DynamicResource Amber}" TextWrapping="Wrap"/>
+     <Grid Margin="0,12,0,0"><Button x:Name="ClearPrice" Content="清除价格" HorizontalAlignment="Left"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button x:Name="CancelPrice" Content="取消" Width="72" Margin="0,0,8,0"/><Button x:Name="SavePrice" Content="保存单价" Background="{DynamicResource Hero}" Foreground="{DynamicResource Purple}" Width="96"/></StackPanel></Grid>
+    </StackPanel>
+   </Grid>
+  </ScrollViewer>
+  <StackPanel Grid.Row="2">
+   <Border Style="{StaticResource Separator}"/>
+   <Grid Margin="16,8,14,9" Height="34">
+    <Button x:Name="Pick" ToolTip="选择要跟踪的本地会话" HorizontalAlignment="Left" MaxWidth="270" Height="32" HorizontalContentAlignment="Left"/>
+    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal"><TextBlock x:Name="Stamp" Style="{StaticResource Hint}" Margin="0,0,6,0" FontSize="11"/><Button x:Name="Refresh" Style="{StaticResource Icon}" Content="&#xE72C;" ToolTip="重新查找会话"/><Button x:Name="More" Style="{StaticResource Icon}" Content="&#xE712;" ToolTip="插件设置与退出" AutomationProperties.Name="插件设置与退出"/></StackPanel>
+   </Grid>
+  </StackPanel>
+ </Grid>
+</Border>

@@ -1,0 +1,28 @@
+name: Bug report
+about: Report a reproducible TokenLens issue
+labels: bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not attach Codex session logs or conversation contents. They may contain private data. Share only redacted details.
+  - type: input
+    id: version
+    attributes:
+      label: TokenLens version
+      placeholder: 0.2.1
+    validations:
+      required: true
+  - type: input
+    id: codex-version
+    attributes:
+      label: Codex version
+    validations:
+      required: false
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Include the steps to reproduce and the expected result. Redact session IDs, paths and tokens.
+    validations:
+      required: true

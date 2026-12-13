@@ -1,0 +1,13 @@
+# Build output, editor files and local data
+*.exe
+*.pdb
+*.user
+*.log
+*.jsonl
+*.zip
+.vs/
+.vscode/
+[Bb]in/
+[Oo]bj/
+*.tmp
+settings.json
