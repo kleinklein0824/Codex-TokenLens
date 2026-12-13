@@ -7,7 +7,7 @@
 [![Windows 10/11](https://img.shields.io/badge/platform-Windows%2010%2F11-168b9a.svg)](#requirements--requirements)
 [![Codex plugin](https://img.shields.io/badge/Codex-plugin-7f6bea.svg)](#install-from-codex--从-codex-安装)
 
-The demo preview below **plays automatically in GitHub's README**, so no click is needed. GitHub shows an MP4 committed to the repository as a file page with raw/download controls instead of an inline player; the preview is therefore an animated GIF. [Open or download the full MP4 demo](docs/tokenlens-demo-0.2.1.mp4).
+The demo preview below **plays automatically in GitHub's README**. This is a continuous-motion product trailer with animated telemetry, live rate entry and turn/session cost estimates. [Watch or download the full 0.2.2 MP4](docs/tokenlens-demo-0.2.2.mp4).
 
 ![TokenLens animated demo preview](docs/demo-preview.gif)
 
@@ -111,7 +111,7 @@ TokenLens reads local files under `%CODEX_HOME%\sessions` or `%USERPROFILE%\.cod
 .\Build.cmd
 ```
 
-The application is built with C# 5, WPF and the .NET Framework compiler. The animated README preview is generated from the MP4 with FFmpeg. The full 0.2.1 demo is included as a short product overview.
+The application is built with C# 5, WPF and the .NET Framework compiler. The README motion preview and 0.2.2 product trailer are rendered from the procedural animation source in `tools/render_demo.py` using Pillow and FFmpeg.
 
 ## 中文说明
 
